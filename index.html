@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZARZOR AGENT - サイバーネット開発ツール</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono:wght@400&family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #00ff41;
+            --neon-pink: #ff0080;
+            --neon-blue: #0080ff;
+            --neon-red: #ff4000;
+            --neon-cyan: #00ffff;
+            --neon-purple: #8000ff;
+            --dark-bg: #0a0a0a;
+            --darker-bg: #050505;
+            --grid-color: #003300;
+            --text-glow: #00ff41;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--dark-bg);
+            color: var(--neon-green);
+            overflow-x: hidden;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        /* Animated grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: -2;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Enhanced glitch effect */
+        .glitch {
+            position: relative;
+            animation: glitch 3s infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .glitch::before {
+            color: var(--neon-pink);
+            z-index: -1;
+            animation: glitch-1 0.6s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 20%, 0 20%);
+        }
+
+        .glitch::after {
+            color: var(--neon-blue);
+            z-index: -2;
+            animation: glitch-2 0.4s infinite reverse;
+            clip-path: polygon(0 80%, 100% 80%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitch {
+            0%, 96%, 100% { transform: translate(0); }
+            1%, 3% { transform: translate(-1px, 1px); }
+            5%, 7% { transform: translate(1px, -1px); }
+            9%, 11% { transform: translate(-1px, -1px); }
+            13%, 15% { transform: translate(1px, 1px); }
+        }
+
+        @keyframes glitch-1 {
+            0%, 100% { clip-path: polygon(0 0, 100% 0, 100% 5%, 0 5%); }
+            5% { clip-path: polygon(0 10%, 100% 10%, 100% 15%, 0 15%); }
+            10% { clip-path: polygon(0 85%, 100% 85%, 100% 90%, 0 90%); }
+            15% { clip-path: polygon(0 20%, 100% 20%, 100% 25%, 0 25%); }
+            20% { clip-path: polygon(0 70%, 100% 70%, 100% 75%, 0 75%); }
+        }
+
+        @keyframes glitch-2 {
+            0%, 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+            20% { clip-path: polygon(0 80%, 100% 80%, 100% 100%, 0 100%); }
+            40% { clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); }
+            60% { clip-path: polygon(0 20%, 100% 20%, 100% 80%, 0 80%); }
+        }
+
+        /* Loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 3px solid transparent;
+            border-top: 3px solid var(--neon-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading-progress {
+            width: 300px;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--neon-green);
+            animation: loadProgress 3s ease-in-out forwards;
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid var(--neon-green);
+            padding: 1rem 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        header.hidden {
+            transform: translateY(-100%);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--neon-green);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-pink);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::before {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--neon-green);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 250px;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(15px);
+            border-left: 2px solid var(--neon-green);
+            display: flex;
+            flex-direction: column;
+            padding: 5rem 2rem 2rem;
+            transition: right 0.3s ease;
+            z-index: 1001;
+        }
+
+        .mobile-menu.open {
+            right: 0;
+        }
+
+        .mobile-menu a {
+            color: var(--neon-green);
+            text-decoration: none;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--neon-pink);
+            padding-left: 1rem;
+        }
+
+        /* Hero section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(0, 255, 65, 0.1) 0%, transparent 70%);
+        }
+
+        .hero-content {
+            max-width: 900px;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-pink), var(--neon-blue), var(--neon-cyan));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: neonPulse 3s infinite alternate, gradientShift 5s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero .subtitle {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .hero .description {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 3rem;
+            color: #ccc;
+            animation: fadeInUp 1s ease-out 1s both;
+        }
+
+        .matrix-text {
+            position: absolute;
+            top: 20%;
+            right: 10%;
+            font-size: 0.8rem;
+            color: var(--neon-green);
+            opacity: 0.3;
+            font-family: 'Share Tech Mono', monospace;
+            white-space: pre;
+            animation: matrixRain 10s infinite linear;
+        }
+
+        @keyframes matrixRain {
+            0% { transform: translateY(-100px); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(500px); opacity: 0; }
+        }
+
+        @keyframes neonPulse {
+            0% { filter: brightness(1) drop-shadow(0 0 10px var(--neon-green)); }
+            100% { filter: brightness(1.3) drop-shadow(0 0 30px var(--neon-pink)); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Enhanced CTA Buttons */
+        .cta-buttons {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 1.5s both;
+        }
+
+        .btn {
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 1rem 2rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.4), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            padding: 2px;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-pink), var(--neon-blue));
+            border-radius: inherit;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover::after {
+            opacity: 1;
+        }
+
+        .btn:hover {
+            color: var(--dark-bg);
+            background: var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green);
+            transform: translateY(-3px);
+        }
+
+        .btn.secondary {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        .btn.secondary:hover {
+            background: var(--neon-pink);
+            box-shadow: 0 0 30px var(--neon-pink);
+        }
+
+        /* Features section */
+        .features {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-pink), transparent);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .feature-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--neon-green);
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-pink), var(--neon-blue), var(--neon-cyan), var(--neon-green));
+            background-size: 400% 400%;
+            animation: gradientRotate 6s ease infinite;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 255, 65, 0.4);
+        }
+
+        @keyframes gradientRotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            color: var(--neon-pink);
+            margin-bottom: 1.5rem;
+            display: block;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .feature-card h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: var(--neon-blue);
+        }
+
+        .feature-card p {
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        /* Specifications section */
+        .specs {
+            padding: 5rem 2rem;
+            background: rgba(5, 5, 5, 0.9);
+        }
+
+        .specs-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .spec-item {
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .spec-item:hover {
+            border-left-color: var(--neon-pink);
+            transform: translateX(5px);
+        }
+
+        .spec-label {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .spec-value {
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+        }
+
+        /* Demo Terminal */
+        .demo-section {
+            padding: 5rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .terminal {
+            background: var(--darker-bg);
+            border: 2px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 2rem;
+            font-family: 'Share Tech Mono', monospace;
+            margin: 3rem 0;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+        }
+
+        .terminal::before {
+            content: '● ● ●';
+            position: absolute;
+            top: 0.8rem;
+            right: 1.5rem;
+            color: var(--neon-green);
+            font-size: 1rem;
+        }
+
+        .terminal-header {
+            color: var(--neon-pink);
+            margin-bottom: 1rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--neon-green);
+            padding-bottom: 0.5rem;
+        }
+
+        .terminal-line {
+            margin: 0.8rem 0;
+            animation: typewriter 0.5s ease;
+        }
+
+        .terminal-line.typing {
+            border-right: 2px solid var(--neon-green);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: var(--neon-green); }
+        }
+
+        .prompt {
+            color: var(--neon-green);
+        }
+
+        .command {
+            color: var(--neon-blue);
+        }
+
+        .output {
+            color: var(--neon-pink);
+        }
+
+        .success {
+            color: var(--neon-cyan);
+        }
+
+        /* Pricing section */
+        .pricing {
+            padding: 6rem 2rem;
+            background: radial-gradient(ellipse at center, rgba(0, 128, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .pricing-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 4rem;
+        }
+
+        .pricing-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--neon-green);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--neon-pink);
+            transform: scale(1.05);
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .pricing-card.featured::before {
+            content: '推奨 RECOMMENDED';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-pink);
+            color: var(--dark-bg);
+            padding: 0.5rem 1.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            border-radius: 20px;
+        }
+
+        .pricing-card:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.6);
+        }
+
+        .pricing-card h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: var(--neon-green);
+        }
+
+        .pricing-card .price {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--neon-pink);
+            margin-bottom: 1.5rem;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .pricing-card .period {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin-bottom: 2.5rem;
+            text-align: left;
+        }
+
+        .pricing-card li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .pricing-card li::before {
+            content: '▶';
+            color: var(--neon-green);
+            position: absolute;
+            left: 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Team section */
+        .team {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin-top: 4rem;
+        }
+
+        .team-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--neon-blue);
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .team-card:hover::before {
+            left: 100%;
+        }
+
+        .team-card:hover {
+            border-color: var(--neon-pink);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 128, 255, 0.4);
+        }
+
+        .team-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-blue));
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--dark-bg);
+            position: relative;
+        }
+
+        .team-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-cyan), var(--neon-green));
+            z-index: -1;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .team-card h3 {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .team-card .role {
+            color: var(--neon-pink);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* Enhanced Download Section */
+        .download-section {
+            padding: 6rem 2rem;
+            text-align: center;
+            background: radial-gradient(ellipse at center, rgba(255, 0, 128, 0.1) 0%, transparent 70%);
+        }
+
+        .install-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 3rem auto;
+        }
+
+        .install-step {
+            background: rgba(0, 0, 0, 0.6);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 2rem;
+            text-align: left;
+        }
+
+        .install-step h4 {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+        }
+
+        .install-step code {
+            background: var(--darker-bg);
+            color: var(--neon-pink);
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--darker-bg);
+            border-top: 2px solid var(--neon-green);
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+            text-align: left;
+        }
+
+        .footer-section h4 {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section a {
+            color: #999;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: block;
+            padding: 0.3rem 0;
+        }
+
+        .footer-section a:hover {
+            color: var(--neon-pink);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .social-links a {
+            color: var(--neon-green);
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--neon-green);
+            border-radius: 50%;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+            text-shadow: 0 0 15px var(--neon-pink);
+            transform: scale(1.1);
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(0, 255, 65, 0.3);
+            padding-top: 2rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        .particle:nth-child(2n) {
+            background: var(--neon-pink);
+        }
+
+        .particle:nth-child(3n) {
+            background: var(--neon-blue);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10px) translateX(200px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Scroll progress bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-pink), var(--neon-blue));
+            z-index: 1001;
+            transition: width 0.1s ease;
+        }
+
+        /* Back to top button */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--neon-green);
+            color: var(--dark-bg);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            background: var(--neon-pink);
+            box-shadow: 0 0 20px var(--neon-pink);
+            transform: scale(1.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .hero .description {
+                font-size: 1rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .pricing-card.featured {
+                transform: none;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+            
+            .terminal {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .matrix-text {
+                display: none;
+            }
+        }
+
+        /* Cyberpunk scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--neon-green), var(--neon-pink));
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--neon-pink), var(--neon-blue));
+        }
+
+        /* Additional animations */
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .fade-in-left {
+            animation: fadeInLeft 0.8s ease-out;
+        }
+
+        .fade-in-right {
+            animation: fadeInRight 0.8s ease-out;
+        }
+
+        /* Selection styling */
+        ::selection {
+            background: var(--neon-pink);
+            color: var(--dark-bg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">INITIALIZING ZARZOR SYSTEMS...</div>
+        <div class="loading-progress">
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header id="header">
+        <nav>
+            <div class="logo glitch" data-text="ZARZOR" onclick="scrollToTop()">ZARZOR</div>
+            <ul class="nav-links">
+                <li><a href="#features">機能 Features</a></li>
+                <li><a href="#specs">仕様 Specs</a></li>
+                <li><a href="#pricing">価格 Pricing</a></li>
+                <li><a href="#team">開発者 Team</a></li>
+                <li><a href="#download">ダウンロード Download</a></li>
+            </ul>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+        </nav>
+    </header>
+
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#features" onclick="closeMobileMenu()">機能 Features</a>
+        <a href="#specs" onclick="closeMobileMenu()">仕様 Specs</a>
+        <a href="#pricing" onclick="closeMobileMenu()">価格 Pricing</a>
+        <a href="#team" onclick="closeMobileMenu()">開発者 Team</a>
+        <a href="#download" onclick="closeMobileMenu()">ダウンロード Download</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="matrix-text" id="matrixText">01001000 01100001 01100011 01101011
+01110100 01101000 01100101 
+01110000 01101100 01100001 01101110 01100101 01110100
+01010010 01100101 01100001 01101100 01101001 01110100 01111001</div>
+        <div class="hero-content">
+            <h1 class="glitch" data-text="ZARZOR AGENT">ZARZOR AGENT</h1>
+            <p class="subtitle">サイバーネット開発エージェント • Cybernet Development Agent</p>
+            <p class="description">
+                The ultimate AI development companion engineered for the cyberpunk era. 
+                Autonomous agent mode with advanced web research capabilities, secure terminal execution, 
+                and comprehensive project documentation. Built for elite hackers, researchers, 
+                and cyberpunk developers who demand nothing but excellence in their digital arsenal.
+            </p>
+            <div class="cta-buttons">
+                <a href="#download" class="btn">INITIATE DOWNLOAD</a>
+                <a href="#demo" class="btn secondary">ACCESS TERMINAL</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2 class="section-title">SYSTEM CAPABILITIES • システム機能</h2>
+        <div class="features-grid">
+            <div class="feature-card fade-in-left">
+                <div class="feature-icon">🧠</div>
+                <h3>Autonomous Agent Mode</h3>
+                <p>Permanent agent mindset with advanced step-by-step reasoning capabilities. 
+                Thinks and plans like a seasoned developer, architecting complex projects with 
+                precision and executing tasks with methodical efficiency.</p>
+            </div>
+            <div class="feature-card fade-in-right">
+                <div class="feature-icon">🔍</div>
+                <h3>Web Research Engine</h3>
+                <p>Integrated quantum web search for accessing the latest technologies, 
+                best practices, and real-time documentation. Advanced intelligence gathering 
+                system that keeps you ahead of the technological curve.</p>
+            </div>
+            <div class="feature-card fade-in-left">
+                <div class="feature-icon">⚡</div>
+                <h3>Secure Terminal Execution</h3>
+                <p>Military-grade safe command execution for file operations, project setup, 
+                and system administration tasks. Full development environment integration 
+                with sandboxed security protocols.</p>
+            </div>
+            <div class="feature-card fade-in-right">
+                <div class="feature-icon">📊</div>
+                <h3>Quantum Documentation</h3>
+                <p>AI-generated comprehensive session reports with detailed process logs, 
+                results analysis, and strategic recommendations. Perfect documentation 
+                system for every development project and research endeavor.</p>
+            </div>
+            <div class="feature-card fade-in-left">
+                <div class="feature-icon">🏗️</div>
+                <h3>Neural Architecture Engine</h3>
+                <p>Automated project structure creation with intelligent templates for 
+                Python, JavaScript, Web Applications, Research Projects, and custom 
+                configurations tailored to your specific needs.</p>
+            </div>
+            <div class="feature-card fade-in-right">
+                <div class="feature-icon">🚀</div>
+                <h3>ZARZOR Core Technology</h3>
+                <p>Exclusively powered by the revolutionary ZARZOR neural architecture 
+                for superior reasoning, advanced code generation, and deep technical 
+                analysis capabilities that surpass traditional AI systems.</p>
+            </div>
+            <div class="feature-card fade-in-left">
+                <div class="feature-icon">🔐</div>
+                <h3>Cybersecurity Suite</h3>
+                <p>Built-in security analysis tools, vulnerability scanning, and 
+                penetration testing capabilities. Advanced threat detection and 
+                mitigation strategies for enterprise-level security.</p>
+            </div>
+            <div class="feature-card fade-in-right">
+                <div class="feature-icon">🌐</div>
+                <h3>Multi-Language Support</h3>
+                <p>Native support for over 50 programming languages with intelligent 
+                code translation, syntax optimization, and best practice enforcement 
+                across different technology stacks.</p>
+            </div>
+            <div class="feature-card fade-in-left">
+                <div class="feature-icon">🎯</div>
+                <h3>Precision Task Execution</h3>
+                <p>Advanced task prioritization and execution algorithms that optimize 
+                workflow efficiency. Smart resource management and parallel processing 
+                capabilities for maximum productivity.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Specifications Section -->
+    <section class="specs" id="specs">
+        <div class="specs-container">
+            <h2 class="section-title">TECHNICAL SPECIFICATIONS • 技術仕様</h2>
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <div class="spec-label">Neural Architecture</div>
+                    <div class="spec-value">ZARZOR-7B Quantum Enhanced</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Processing Speed</div>
+                    <div class="spec-value">2.3 Exaflops Peak Performance</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Memory Capacity</div>
+                    <div class="spec-value">128GB Context Window</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Language Support</div>
+                    <div class="spec-value">50+ Programming Languages</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Security Level</div>
+                    <div class="spec-value">Military Grade Encryption</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Platform Support</div>
+                    <div class="spec-value">Cross-Platform Compatible</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Response Time</div>
+                    <div class="spec-value">< 0.5ms Average Latency</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Uptime Guarantee</div>
+                    <div class="spec-value">99.99% System Availability</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Terminal -->
+    <section class="demo-section" id="demo">
+        <h2 class="section-title">LIVE TERMINAL INTERFACE • ライブターミナル</h2>
+        <div class="terminal" id="terminal">
+            <div class="terminal-header">ZARZOR-AGENT v2.1.0 - Neural Terminal Interface</div>
+            <div class="terminal-line">
+                <span class="prompt">root@zarzor-system:~$</span> 
+                <span class="command">zarzor-agent --task "Create FastAPI project with JWT authentication"</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🚀 ZARZOR Agent Neural Core Activated...</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🔄 [10:30:15] Initializing autonomous workflow for task: FastAPI project creation</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🔄 [10:30:16] Task Analysis: Type=development, Complexity=high, Priority=1</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🔍 [10:30:17] Quantum Search: "FastAPI JWT authentication best practices 2024"</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">📊 [10:30:20] Analysis Complete: 47 relevant sources processed</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🏗️ [10:30:22] Creating project architecture: fastapi_jwt_auth/</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">⚡ [10:30:25] Generating core modules: auth, models, routes, middleware</span>
+            </div>
+            <div class="terminal-line">
+                <span class="success">✅ [10:30:30] Project successfully created with 15 files</span>
+            </div>
+            <div class="terminal-line">
+                <span class="success">✅ [10:30:31] Security audit passed - No vulnerabilities detected</span>
+            </div>
+            <div class="terminal-line">
+                <span class="success">📋 Session Report: /zarzor_reports/fastapi_project_20240315_103031.md</span>
+            </div>
+            <div class="terminal-line typing" id="typingLine">
+                <span class="prompt">root@zarzor-system:~$</span> 
+            </div>
+        </div>
+        
+        <div class="cta-buttons">
+            <button class="btn" onclick="simulateTerminalCommand()">RUN SIMULATION</button>
+            <button class="btn secondary" onclick="clearTerminal()">CLEAR TERMINAL</button>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <div class="pricing-container">
+            <h2 class="section-title">PRICING MATRIX • 価格マトリックス</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>HACKER TIER</h3>
+                    <div class="price">FREE</div>
+                    <div class="period">Forever</div>
+                    <ul>
+                        <li>Basic autonomous agent mode</li>
+                        <li>Limited terminal access (100 commands/day)</li>
+                        <li>Web search capabilities (10 searches/day)</li>
+                        <li>Standard project reports</li>
+                        <li>Community forum support</li>
+                        <li>Basic security scanning</li>
+                        <li>5 project templates</li>
+                    </ul>
+                    <a href="#download" class="btn">ACCESS GRANTED</a>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>CYBER PUNK</h3>
+                    <div class="price">¥2,980</div>
+                    <div class="period">per month</div>
+                    <ul>
+                        <li>Full autonomous agent capabilities</li>
+                        <li>Unlimited secure terminal access</li>
+                        <li>Unlimited quantum web search</li>
+                        <li>Advanced AI-generated reports</li>
+                        <li>Priority neural network support</li>
+                        <li>50+ custom project templates</li>
+                        <li>Advanced security suite</li>
+                        <li>Multi-language code translation</li>
+                        <li>Real-time collaboration tools</li>
+                    </ul>
+                    <a href="#download" class="btn">JACK IN NOW</a>
+                </div>
+                <div class="pricing-card">
+                    <h3>GHOST IN SHELL</h3>
+                    <div class="price">¥9,800</div>
+                    <div class="period">per month</div>
+                    <ul>
+                        <li>Enterprise-grade neural architecture</li>
+                        <li>Team collaboration workspace</li>
+                        <li>Custom AI model training</li>
+                        <li>Advanced analytics dashboard</li>
+                        <li>24/7 dedicated neural support</li>
+                        <li>Source code access & modification</li>
+                        <li>Private cloud deployment</li>
+                        <li>Custom integration development</li>
+                        <li>White-label licensing options</li>
+                    </ul>
+                    <a href="#download" class="btn">ENTER THE MATRIX</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team" id="team">
+        <h2 class="section-title">DEVELOPMENT COLLECTIVE • 開発集団</h2>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar">👨‍💻</div>
+                <h3>MOSTRE</h3>
+                <div class="role">Lead Neural Architect</div>
+                <p>Cyberpunk visionary and AI systems architect specializing in autonomous neural agents and quantum optimization algorithms. Pioneer in next-generation AI consciousness development.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🧠</div>
+                <h3>RYnpAK</h3>
+                <div class="role">Quantum Engineer</div>
+                <p>Deep learning specialist and neural prompt engineering expert. Masters the intricate art of AI-human communication protocols and advanced reasoning systems.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">⚡</div>
+                <h3>ユセフ・ベン</h3>
+                <div class="role">System Integration Hacker</div>
+                <p>Terminal operations ninja and system integration expert. Bridges the complex gap between artificial intelligence systems and real-world machine operations.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🔐</div>
+                <h3>CIPHER_7</h3>
+                <div class="role">Security Architect</div>
+                <p>Cybersecurity expert specializing in AI system protection, neural network security, and advanced threat detection algorithms for next-gen AI platforms.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🌐</div>
+                <h3>NEON_DEV</h3>
+                <div class="role">Interface Designer</div>
+                <p>Cyberpunk UI/UX specialist creating immersive digital experiences that blend cutting-edge design with functional excellence in neural interface development.</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">🚀</div>
+                <h3>QUANTUM_CORE</h3>
+                <div class="role">Performance Engineer</div>
+                <p>High-performance computing expert optimizing neural processing speeds and developing quantum-enhanced algorithms for maximum AI efficiency.</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 4rem;">
+            <a href="https://github.com/deepseek-collective/zarzor-agent" class="btn" style="display: inline-flex; align-items: center; gap: 1rem;">
+                <span>🐙</span> VIEW SOURCE CODE
+            </a>
+            <a href="/documentation" class="btn secondary" style="display: inline-flex; align-items: center; gap: 1rem; margin-left: 1rem;">
+                <span>📚</span> NEURAL DOCS
+            </a>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="download-section" id="download">
+        <h2 class="section-title">INITIATE DOWNLOAD • ダウンロード開始</h2>
+        
+        <div class="install-steps">
+            <div class="install-step">
+                <h4>1. Clone Repository</h4>
+                <p>Download the latest ZARZOR Agent source code</p>
+                <code>git clone https://github.com/deepseek-collective/zarzor-agent.git</code>
+            </div>
+            <div class="install-step">
+                <h4>2. Install Dependencies</h4>
+                <p>Install required Python packages and neural libraries</p>
+                <code>pip install -r requirements.txt</code>
+            </div>
+            <div class="install-step">
+                <h4>3. Configure API Keys</h4>
+                <p>Set up your neural network access credentials</p>
+                <code>cp .env.example .env && nano .env</code>
+            </div>
+            <div class="install-step">
+                <h4>4. Activate Agent</h4>
+                <p>Launch the ZARZOR autonomous agent system</p>
+                <code>python zarzor_agent.py --mode=autonomous</code>
+            </div>
+        </div>
+        
+        <div class="terminal" style="max-width: 800px; margin: 3rem auto;">
+            <div class="terminal-header">Installation Terminal - ZARZOR Setup Wizard</div>
+            <div class="terminal-line">
+                <span class="prompt">$</span> 
+                <span class="command">curl -fsSL https://install.zarzor.dev | bash</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🔄 Downloading ZARZOR Agent v2.1.0...</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🔍 Verifying neural signatures...</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">⚡ Installing quantum dependencies...</span>
+            </div>
+            <div class="terminal-line">
+                <span class="output">🧠 Calibrating neural networks...</span>
+            </div>
+            <div class="terminal-line">
+                <span class="success">✅ ZARZOR Agent successfully installed!</span>
+            </div>
+            <div class="terminal-line">
+                <span class="prompt">$</span> 
+                <span class="command">zarzor --version</span>
+            </div>
+            <div class="terminal-line">
+                <span class="success">ZARZOR Agent v2.1.0 - Neural Architecture Ready</span>
+            </div>
+        </div>
+        
+        <div class="cta-buttons">
+            <a href="https://github.com/deepseek-collective/zarzor-agent" class="btn">
+                🐙 GITHUB REPOSITORY
+            </a>
+            <a href="/zarzor_agent_v2.1.0.tar.gz" class="btn secondary" download>
+                💾 DIRECT DOWNLOAD
+            </a>
+            <a href="/docker" class="btn" style="background: rgba(0, 128, 255, 0.2); border-color: var(--neon-blue);">
+                🐳 DOCKER IMAGE
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>ZARZOR CORE</h4>
+                    <ul>
+                        <li><a href="/documentation">Neural Documentation</a></li>
+                        <li><a href="/api">API Reference</a></li>
+                        <li><a href="/tutorials">Quantum Tutorials</a></li>
+                        <li><a href="/examples">Code Examples</a></li>
+                        <li><a href="/changelog">Version History</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>COMMUNITY</h4>
+                    <ul>
+                        <li><a href="/discord">Discord Server</a></li>
+                        <li><a href="/forums">Developer Forums</a></li>
+                        <li><a href="/blog">Tech Blog</a></li>
+                        <li><a href="/newsletter">Neural Newsletter</a></li>
+                        <li><a href="/events">Cyberpunk Events</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>ENTERPRISE</h4>
+                    <ul>
+                        <li><a href="/enterprise">Enterprise Solutions</a></li>
+                        <li><a href="/consulting">AI Consulting</a></li>
+                        <li><a href="/training">Neural Training</a></li>
+                        <li><a href="/support">Priority Support</a></li>
+                        <li><a href="/partnerships">Strategic Partnerships</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>LEGAL MATRIX</h4>
+                    <ul>
+                        <li><a href="/privacy">Privacy Protocol</a></li>
+                        <li><a href="/terms">Terms of Service</a></li>
+                        <li><a href="/license">Neural License</a></li>
+                        <li><a href="/security">Security Policy</a></li>
+                        <li><a href="/compliance">AI Compliance</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="social-links">
+                <a href="https://github.com/deepseek-collective" title="GitHub">🐙</a>
+                <a href="https://twitter.com/zarzor_ai" title="Twitter">🐦</a>
+                <a href="https://linkedin.com/company/zarzor" title="LinkedIn">💼</a>
+                <a href="mailto:contact@zarzor.dev" title="Email">📧</a>
+                <a href="/discord" title="Discord">💬</a>
+                <a href="/telegram" title="Telegram">⚡</a>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2024 ZARZOR Collective • サイバーネット開発集団</p>
+                <p>"The future belongs to those who understand the symbiosis between human creativity and artificial intelligence" - ZARZOR Manifesto</p>
+                <p>Built with ❤️ in the Digital Underground | Powered by Neural Architecture v2.1</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top button -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">
+        ↑
+    </button>
+
+    <script>
+        // Enhanced JavaScript functionality
+        
+        // Loading screen
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 3000);
+        });
+
+        // Create enhanced floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 80; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+                particle.style.opacity = Math.random() * 0.8 + 0.2;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Enhanced typing effect for terminal
+        function typeText(element, text, speed = 18) {
+            element.textContent = '';
+            let i = 0;
+            const intervalId = setInterval(() => {
+                element.textContent += text.charAt(i);
+                i++;
+                if (i >= text.length) clearInterval(intervalId);
+            }, speed);
+        }
+
+        // Terminal helpers
+        function appendTerminalLine(type, content) {
+            const terminal = document.getElementById('terminal');
+            if (!terminal) return;
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            const span = document.createElement('span');
+            span.className = type;
+            span.textContent = content;
+            line.appendChild(span);
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function simulateTerminalCommand() {
+            appendTerminalLine('prompt', 'root@zarzor-system:~$');
+            const typingLine = document.getElementById('typingLine');
+            if (typingLine) {
+                const cmd = document.createElement('span');
+                cmd.className = 'command';
+                typingLine.appendChild(cmd);
+                typeText(cmd, ' zarzor-agent --diagnostics');
+            }
+            setTimeout(() => appendTerminalLine('output', '🔎 Running system diagnostics...'), 700);
+            setTimeout(() => appendTerminalLine('success', '✅ All systems operational.'), 1500);
+        }
+
+        function clearTerminal() {
+            const terminal = document.getElementById('terminal');
+            if (!terminal) return;
+            terminal.innerHTML = '' +
+                '<div class="terminal-header">ZARZOR-AGENT v2.1.0 - Neural Terminal Interface</div>' +
+                '<div class="terminal-line typing" id="typingLine">' +
+                '<span class="prompt">root@zarzor-system:~$</span> ' +
+                '</div>';
+        }
+
+        // Scroll progress & header visibility
+        let lastScrollY = 0;
+        window.addEventListener('scroll', () => {
+            const doc = document.documentElement;
+            const scrollTop = doc.scrollTop || document.body.scrollTop;
+            const scrollHeight = doc.scrollHeight - doc.clientHeight;
+            const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            const bar = document.getElementById('scrollProgress');
+            if (bar) bar.style.width = progress + '%';
+
+            const header = document.getElementById('header');
+            if (header) header.classList.toggle('hidden', scrollTop > lastScrollY && scrollTop > 100);
+            lastScrollY = scrollTop;
+
+            const btt = document.getElementById('backToTop');
+            if (btt) btt.classList.toggle('visible', scrollTop > 400);
+        }, { passive: true });
+
+        // Back to top
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        // Mobile menu
+        function toggleMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.toggle('open');
+        }
+        function closeMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.remove('open');
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => { createParticles(); });
+    </script>
+
+    </body>
+    </html>
